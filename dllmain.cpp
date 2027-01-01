@@ -54,12 +54,12 @@ float4 psOut(float4 pos : SV_Position) : SV_Target {
     float4 t = Hist.Load(int3(p, 0));
     if (n == 0 && t.a == 0) return 0;
     if (Mode == 2) { float g = saturate(t.a * 2); return float4(0, g, 0, g); }
-    if (t.a > 0) {
-        float3 a = t.rgb / t.a;
-        t.rgb = a / max(1 - max(a.r, max(a.g, a.b)), 0.0001) * t.a;
-    }
-    if (n == 0) return t;
-    return float4(t.rgb + Before.Load(int3(p, 0)).rgb * (1 - t.a), 1);
+    if (n != 0 && t.a < 0.0001) return float4(After.Load(int3(p, 0)).rgb, 1);
+    float3 a = t.rgb / t.a;
+    a /= max(1 - max(a.r, max(a.g, a.b)), 0.0001);
+    float alpha = max(t.a, (float)n / Samples);
+    if (n == 0) return float4(a * alpha, alpha);
+    return float4(a * alpha + Before.Load(int3(p, 0)).rgb * (1 - alpha), 1);
 }
 )";
 
